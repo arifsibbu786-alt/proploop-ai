@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROPLOOP AI | Dealer Profile</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#101c35;color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#cbd5e1}
+.container{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:15px;margin-bottom:20px;box-shadow:0 3px 15px #0000000c}
+h2{margin-top:0;color:#14213d}
+label{display:block;font-weight:bold;margin:14px 0 6px}
+input,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{border:0;padding:13px 18px;border-radius:8px;background:#2563eb;color:white;font-size:15px;font-weight:bold;margin-top:16px;cursor:pointer}
+.secondary{background:#334155}
+.profile{background:#eff6ff;padding:18px;border-radius:12px}
+.profile h3{margin:0 0 8px;font-size:22px}
+.small{color:#64748b;font-size:13px}
+a{color:#2563eb;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>PROPLOOP AI</h1>
+<p>Dealer Login & Business Profile</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>Dealer Welcome</h2>
+<p>Set up your real estate business profile.</p>
+<p class="small">Free demo account. Profile is saved in this browser only.</p>
+<label>Dealer Name</label>
+<input id="dealer" placeholder="Enter your name">
+
+<label>Agency / Business Name</label>
+<input id="agency" placeholder="Your property agency name">
+
+<label>Mobile Number</label>
+<input id="phone" type="tel" placeholder="Enter business mobile number">
+
+<label>Business Location</label>
+<input id="city" placeholder="Example: Jasola, Delhi">
+
+<label>Business Email</label>
+<input id="email" type="email" placeholder="Enter email">
+
+<label>About Your Business</label>
+<textarea id="about" rows="3" placeholder="Tell customers about your agency"></textarea>
+
+<button onclick="saveProfile()">Save Business Profile</button>
+<button class="secondary" onclick="loadProfile()">Load Saved Profile</button>
+</div>
+
+<div class="card">
+<h2>Business Profile Preview</h2>
+<div class="profile">
+<h3 id="pAgency">Your Agency Name</h3>
+<p id="pDealer">Dealer Name</p>
+<p id="pPhone">Mobile Number</p>
+<p id="pCity">Business Location</p>
+<p id="pEmail">Business Email</p>
+<p id="pAbout">Business description will appear here.</p>
+</div>
+<p class="small" id="status">Your profile preview will appear here.</p>
+</div>
+
+<div class="card">
+<h2>PROPLOOP AI Dashboard</h2>
+<p>Your real estate CRM is ready to use.</p>
+<a href="index.html">← Back to Main CRM Dashboard</a>
+</div>
+</div>
+
+<script>
+const fields=["dealer","agency","phone","city","email","about"];
+
+function saveProfile(){
+let profile={};
+fields.forEach(id=>profile[id]=document.getElementById(id).value.trim());
+if(!profile.dealer || !profile.agency){
+alert("Please enter Dealer Name and Agency Name.");
+return;
+}
+localStorage.setItem("proploop_dealer_profile",JSON.stringify(profile));
+showProfile(profile);
+document.getElementById("status").textContent="Business profile saved successfully!";
+alert("Business Profile Saved Successfully!");
+}
+
+function loadProfile(){
+let data=localStorage.getItem("proploop_dealer_profile");
+if(!data){alert("No saved profile found.");return;}
+let profile=JSON.parse(data);
+fields.forEach(id=>document.getElementById(id).value=profile[id]||"");
+showProfile(profile);
+document.getElementById("status").textContent="Saved profile loaded.";
+}
+
+function showProfile(p){
+document.getElementById("pAgency").textContent=p.agency||"Your Agency Name";
+document.getElementById("pDealer").textContent="Dealer: "+(p.dealer||"-");
+document.getElementById("pPhone").textContent="Phone: "+(p.phone||"-");
+document.getElementById("pCity").textContent="Location: "+(p.city||"-");
+document.getElementById("pEmail").textContent="Email: "+(p.email||"-");
+document.getElementById("pAbout").textContent=p.about||"";
+}
+
+loadProfile();
+</script>
+</body>
+</html>
