@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROPLOOP AI - Real Estate CRM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f9;font-family:Arial;color:#17243b}
+header{background:#10213e;color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{color:#b9c8dc;margin-bottom:0}
+nav{display:flex;overflow-x:auto;background:white;padding:12px;gap:8px}
+nav button{border:0;padding:12px;background:#e9eef7;border-radius:8px;white-space:nowrap}
+nav button.active{background:#1765d1;color:white}
+main{max-width:1000px;margin:auto;padding:16px}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card,.panel{background:white;padding:17px;border-radius:12px;margin-bottom:14px}
+.card small{color:#65738a}
+.card h2{color:#1765d1;margin:10px 0 0}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #d4dce8;border-radius:8px;font-size:15px}
+.add{background:#1765d1;color:white;border:0;padding:13px 20px;border-radius:8px;margin-top:8px}
+.item{border-bottom:1px solid #eee;padding:13px 0;overflow-wrap:anywhere}
+.del{background:#dc3545;color:white;border:0;padding:7px 12px;border-radius:5px;margin-top:8px}
+h3{margin-top:0}
+</style>
+</head>
+<body>
+<header>
+<h1>PROPLOOP AI</h1>
+<p>Real Estate CRM & Sales Management</p>
+</header>
+<nav>
+<button class="active" onclick="openTab('dashboard',this)">Dashboard</button>
+<button onclick="openTab('properties',this)">Properties</button>
+<button onclick="openTab('leads',this)">Leads</button>
+<button onclick="openTab('followups',this)">Follow-ups</button>
+<button onclick="openTab('reports',this)">Reports</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h3>Business Overview</h3>
+<div class="cards">
+<div class="card"><small>Total Properties</small><h2 id="pc">0</h2></div>
+<div class="card"><small>Total Leads</small><h2 id="lc">0</h2></div>
+<div class="card"><small>Follow-ups</small><h2 id="fc">0</h2></div>
+<div class="card"><small>Platform</small><h2>Active</h2></div>
+</div>
+<div class="panel">
+<h3>Welcome to PROPLOOP AI</h3>
+<p>Manage your properties, buyers, customers and sales activities from one dashboard.</p>
+</div>
+</section>
+
+<section id="properties" class="page">
+<h3>Property Management</h3>
+<div class="panel">
+<input id="pn" placeholder="Property name">
+<input id="pl" placeholder="Property location">
+<input id="pp" type="number" placeholder="Price in Rupees">
+<select id="pt"><option>For Sale</option><option>For Rent</option></select>
+<button class="add" onclick="addProperty()">+ Add Property</button>
+</div>
+<div class="panel"><h3>All Properties</h3><div id="plist"></div></div>
+</section>
+
+<section id="leads" class="page">
+<h3>Customer Management</h3>
+<div class="panel">
+<input id="ln" placeholder="Customer name">
+<input id="lp" placeholder="Phone number">
+<input id="lr" placeholder="Property requirement">
+<select id="ls"><option>New</option><option>Contacted</option><option>Interested</option><option>Closed</option></select>
+<button class="add" onclick="addLead()">+ Add Customer</button>
+</div>
+<div class="panel"><h3>All Leads</h3><div id="llist"></div></div>
+</section>
+
+<section id="followups" class="page">
+<h3>Follow-up Management</h3>
+<div class="panel">
+<input id="fn" placeholder="Customer name">
+<input id="fd" type="date">
+<input id="fm" placeholder="Follow-up notes">
+<button class="add" onclick="addFollow()">+ Add Follow-up</button>
+</div>
+<div class="panel"><h3>Follow-up List</h3><div id="flist"></div></div>
+</section>
+
+<section id="reports" class="page">
+<h3>Business Reports</h3>
+<div class="panel">
+<p>Properties: <b id="rp">0</b></p>
+<p>Leads: <b id="rl">0</b></p>
+<p>Follow-ups: <b id="rf">0</b></p>
+<button class="add" onclick="exportData()">Download Data</button>
+</div>
+</section>
+</main>
+<script>
+let properties=JSON.parse(localStorage.getItem('prop_data')||'[]');
+let leads=JSON.parse(localStorage.getItem('lead_data')||'[]');
+let follows=JSON.parse(localStorage.getItem('follow_data')||'[]');
+
+function save(){
+localStorage.setItem('prop_data',JSON.stringify(properties));
+localStorage.setItem('lead_data',JSON.stringify(leads));
+localStorage.setItem('follow_data',JSON.stringify(follows));
+render();
+}
+function openTab(id,btn){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+render();
+}
+function addProperty(){
+let n=pn.value.trim(),l=pl.value.trim(),p=pp.value,t=pt.value;
+if(!n||!l||!p)return alert('Please enter all property details');
+properties.push({n,l,p,t});
+pn.value='';pl.value='';pp.value='';
+save();
+}
+function addLead(){
+let n=ln.value.trim(),p=lp.value.trim(),r=lr.value.trim(),s=ls.value;
+if(!n||!p||!r)return alert('Please enter all customer details');
+leads.push({n,p,r,s});
+ln.value='';lp.value='';lr.value='';
+save();
+}
+function addFollow(){
+let n=fn.value.trim(),d=fd.value,m=fm.value.trim();
+if(!n||!d||!m)return alert('Please enter all follow-up details');
+follows.push({n,d,m});
+fn.value='';fd.value='';fm.value='';
+save();
+}
+function safe(v){
+return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function removeRecord(type,i){
+if(!confirm('Delete this record?'))return;
+if(type==='p')properties.splice(i,1);
+if(type==='l')leads.splice(i,1);
+if(type==='f')follows.splice(i,1);
+save();
+}
+function render(){
+pc.textContent=properties.length;
+lc.textContent=leads.length;
+fc.textContent=follows.length;
+rp.textContent=properties.length;
+rl.textContent=leads.length;
+rf.textContent=follows.length;
+plist.innerHTML=properties.map((x,i)=>`<div class="item"><b>${safe(x.n)}</b><br>${safe(x.l)}<br>₹${safe(x.p)} | ${safe(x.t)}<br><button class="del" onclick="removeRecord('p',${i})">Delete</button></div>`).join('')||'No properties yet';
+llist.innerHTML=leads.map((x,i)=>`<div class="item"><b>${safe(x.n)}</b><br>${safe(x.p)}<br>${safe(x.r)} | ${safe(x.s)}<br><button class="del" onclick="removeRecord('l',${i})">Delete</button></div>`).join('')||'No leads yet';
+flist.innerHTML=follows.map((x,i)=>`<div class="item"><b>${safe(x.n)}</b><br>${safe(x.d)}<br>${safe(x.m)}<br><button class="del" onclick="removeRecord('f',${i})">Delete</button></div>`).join('')||'No follow-ups yet';
+}
+function exportData(){
+let blob=new Blob([JSON.stringify({properties,leads,follows},null,2)],{type:'application/json'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='proploop-data.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>
